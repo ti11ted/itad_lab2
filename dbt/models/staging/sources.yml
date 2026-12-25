@@ -1,0 +1,14 @@
+
+version: 2
+
+sources:
+  - name: seoul_bike
+    description: "Исходные данные Seoul Bike Sharing Demand из UCI."
+
+    tables:
+      - name: raw_csv
+        description: "Почасовые данные Seoul Bike из слоя raw SeaweedFS."
+
+        config:
+          external_location: "read_csv('s3://raw/seoul_bike_sharing_demand/ingested_on={ingestion_date}/SeoulBikeData.csv', encoding='latin-1', header=true)"
+          ingestion_date: "{{ var('source_ingested_on', '2026-10-13') }}"
