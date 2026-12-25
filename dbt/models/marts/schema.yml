@@ -1,0 +1,49 @@
+
+version: 2
+
+models:
+  - name: hourly_rentals
+    description: >
+      Почасовая аналитическая витрина Seoul Bike.
+      Одна строка соответствует одной дате и часу.
+
+    columns:
+      - name: date
+        description: "Дата наблюдения."
+        data_tests:
+          - not_null
+
+      - name: hour
+        description: "Час суток от 0 до 23."
+        data_tests:
+          - not_null
+
+      - name: rented_bike_count
+        description: "Количество аренд за час."
+        data_tests:
+          - not_null
+
+      - name: functioning_day
+        description: "Признак функционирования сервиса."
+        data_tests:
+          - not_null
+
+      - name: season
+        description: "Сезон наблюдения."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - Winter
+                  - Spring
+                  - Summer
+                  - Autumn
+
+      - name: holiday
+        description: "Праздничный статус."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - Holiday
+                  - No Holiday
