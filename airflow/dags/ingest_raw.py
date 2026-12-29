@@ -1,11 +1,12 @@
 """DAG загрузки Seoul Bike Sharing Demand в raw."""
 
+from datetime import UTC, datetime
 from urllib.parse import urlsplit
 
 from airflow import DAG
 from airflow.operators.python import PythonOperator
+from airflow.operators.trigger_dagrun import TriggerDagRunOperator
 from airflow.providers.http.sensors.http import HttpSensor
-from airflow.utils.dates import days_ago
 from ingestion.load_raw import load_to_raw
 
 SOURCE_URL = (
@@ -34,9 +35,9 @@ if parsed_url.query:
 with DAG(
     dag_id="ingest_raw",
     description="Загрузка Seoul Bike Sharing Demand в raw.",
-    start_date=days_ago(2),
+    start_date=datetime(2026, 10, 13, tzinfo=UTC),
     schedule="@daily",
-    catchup=True,
+    catchup=False,
     tags=["raw", "seoul-bike"],
     max_active_runs=1,
 ) as dag:
@@ -61,4 +62,12 @@ with DAG(
         },
     )
 
-    wait_for_primary_source >> load_to_raw_task
+    trigger_dbt = TriggerDagRunOperator(
+        task_id="trigger_dbt",
+        trigger_dag_id="build_dbt",
+        logical_date="{{ logical_date.isoformat() }}",
+        reset_dag_run=True,
+        wait_for_completion=True,
+        poke_interval=10,
+    )
+    wait_for_primary_source >> load_to_raw_task >> trigger_dbt

@@ -6,7 +6,6 @@ from airflow.exceptions import AirflowException
 from airflow.operators.bash import BashOperator
 from airflow.operators.python import PythonOperator
 from airflow.providers.amazon.aws.sensors.s3 import S3KeySensor
-from airflow.sensors.external_task import ExternalTaskSensor
 
 DBT_PROJECT_DIR = "/opt/airflow/project/dbt"
 DBT_EXECUTABLE = "/opt/airflow/project/.venv/bin/dbt"
@@ -66,23 +65,12 @@ with DAG(
     dag_id="build_dbt",
     description="Автоматическая сборка и тестирование моделей Seoul Bike",
     start_date=datetime(2026, 10, 13, tzinfo=UTC),
-    schedule="@daily",
+    schedule=None,
     catchup=False,
     max_active_runs=1,
     default_args={"retries": 1},
     tags=["dbt", "seoul-bike", "analytics"],
 ) as dag:
-
-    wait_for_ingestion = ExternalTaskSensor(
-        task_id="wait_for_ingestion",
-        external_dag_id="ingest_raw",
-        external_task_id="load_to_raw",
-        allowed_states=["success"],
-        failed_states=["failed", "upstream_failed"],
-        poke_interval=30,
-        timeout=3600,
-        mode="reschedule",
-    )
 
     wait_for_raw_file = S3KeySensor(
         task_id="wait_for_raw_file",
@@ -124,8 +112,7 @@ with DAG(
 
 
     (
-        wait_for_ingestion
-        >> wait_for_raw_file
+        wait_for_raw_file
         >> run_dbt_build
         >> verify_results_task
     )
