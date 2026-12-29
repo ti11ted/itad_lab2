@@ -1,0 +1,53 @@
+
+version: 2
+
+models:
+  - name: base_seoul_bike_raw
+    description: >
+      Промежуточная ephemeral-модель,
+      читающая исходный SeoulBikeData.csv
+      из слоя raw SeaweedFS через source().
+
+  - name: quality_evaluated
+    description: >
+      Промежуточная модель контроля качества
+      исходных данных Seoul Bike.
+      Вычисляет шесть признаков нарушений
+      и итоговый признак quarantine_required.
+
+  - name: stg_seoul_bike
+    description: >
+      Нормализованные почасовые данные Seoul Bike.
+      Содержит допустимые наблюдения,
+      стандартизированные названия полей,
+      дату загрузки и предупреждающие quality-флаги.
+      Результат сохраняется в Parquet в SeaweedFS.
+
+    columns:
+      - name: date
+        description: "Дата наблюдения."
+
+      - name: hour
+        description: "Час суток от 0 до 23."
+
+      - name: rented_bike_count
+        description: "Количество арендованных велосипедов."
+
+      - name: functioning_day
+        description: "Признак функционирования сервиса."
+
+      - name: source_ingested_on
+        description: "Логическая дата загрузки исходных данных."
+
+  - name: quarantine_seoul_bike
+    description: >
+      Карантин строк с критическими нарушениями качества.
+      Содержит исходные значения и причины исключения.
+      На проверенном наборе Seoul Bike нарушений нет.
+
+    columns:
+      - name: quality_rule_ids
+        description: "Идентификаторы нарушенных критических правил."
+
+      - name: quarantine_reason
+        description: "Описание причин помещения строки в карантин."
